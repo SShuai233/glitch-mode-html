@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glitch Mode · 双缓冲抽搐特效</title><meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="app.css"></head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span><div><h1>Glitch Mode</h1><span>双缓冲抽搐特效</span></div></div><div class="top-actions"><span class="local"><span></span><span id="modeLabel">离线处理</span></span></div></header>
+<main>  <section class="import" id="drop" aria-label="导入视频">
+    <div class="file-icon" aria-hidden="true">▧</div>
+    <div class="file-text"><strong id="fileName">导入正常口播视频</strong><p id="fileInfo">拖拽视频到这里，或选择本地文件 · MP4 / MOV / WebM 等</p></div>
+    <input id="fileInput" type="file" accept="video/*,.mkv,.avi,.flv,.wmv,.webm,.ts,.m4v" hidden>
+    <button class="button secondary" id="choose">选择视频</button>
+  </section>
+  <div class="workbench">
+    <section class="comparison" aria-labelledby="previewTitle">
+      <div class="section-header"><h2 id="previewTitle">画面对比</h2><button id="sync" class="text-button" disabled>同步播放</button></div>
+      <div class="monitors">
+        <div class="monitor"><div class="monitor-label"><span><b class="status-dot original-dot"></b> 原始视频</span><span id="sourceMeta" class="monitor-meta">等待导入</span></div><div class="screen"><div class="placeholder" id="sourceEmpty"><span class="play-outline">▷</span><span>导入后预览原片</span></div><video id="source" controls playsinline preload="metadata" hidden></video></div></div>
+        <div class="monitor"><div class="monitor-label"><span><b class="status-dot effect-dot"></b> 特效视频</span><span id="effectMeta" class="monitor-meta">等待生成</span></div><div class="screen"><div class="placeholder" id="effectEmpty"><div class="buffer-icon"><span>A</span><span>B</span></div><span>生成测试片段后预览</span></div><video id="effect" controls playsinline preload="metadata" hidden></video></div></div>
+      </div>
+      <div class="preview-settings">
+        <div class="preview-heading"><h3>测试片段</h3><span id="clipLocation" class="small">导入视频后选择起点</span></div>
+        <div class="preview-row"><label class="preview-range"><span>起始时间（秒）</span><div class="range-pair"><input id="previewRange" type="range" min="0" max="0" step="0.01" value="0" disabled><input id="previewStart" type="number" min="0" step="0.01" value="0" disabled aria-label="测试起始时间"></div></label><label class="duration"><span>片段长度</span><select id="previewDuration" disabled><option value="3">3 秒</option><option value="4" selected>4 秒</option><option value="5">5 秒</option></select></label></div>
+        <p id="previewHint" class="small">预览采用适合本地播放的分辨率，完整导出保留原始尺寸。</p>
+      </div>
+    </section>
+    <aside class="settings" aria-labelledby="settingsTitle">
+      <div class="section-header"><h2 id="settingsTitle">特效参数</h2><button id="reset" class="text-button">恢复默认</button></div>
+      <fieldset id="parameters">
+        <legend class="sr-only">特效参数</legend>
+        <div class="label-row"><h3>特效预设</h3><span class="small" id="customTag"></span></div>
+        <div class="presets" role="group" aria-label="特效预设">
+          <button type="button" class="preset selected" data-preset="original" aria-pressed="true"><strong>原版 BUG</strong><small>长短随机冻结</small></button>
+          <button type="button" class="preset" data-preset="light" aria-pressed="false"><strong>轻度抽搐</strong><small>轻微姿态变化</small></button>
+          <button type="button" class="preset" data-preset="heavy" aria-pressed="false"><strong>重度抽搐</strong><small>长冻结与大幅变化</small></button>
+          <button type="button" class="preset" data-preset="intermittent" aria-pressed="false"><strong>间歇性故障</strong><small>随机恢复正常</small></button>
+        </div>
+        <div class="group"><h3>特效时间范围</h3><div class="two-fields"><label>开始（秒）<input data-key="start" type="number" min="0" step="any" value="1.2"></label><label>结束（秒）<input data-key="end" type="number" min="0" step="any" placeholder="视频末尾"></label></div>
+        <div class="timeline"><div id="rangeFill"></div></div><div class="timeline-labels"><span>0:00</span><span id="rangeEnd">视频末尾</span></div><div class="range-shortcuts"><button type="button" id="setStart" class="text-button" disabled>当前画面设为开始</button><button type="button" id="setEnd" class="text-button" disabled>当前画面设为结束</button></div></div>
+        <div class="group"><h3>画面冻结</h3><p class="small">A、B 两组画面分别在范围内随机刷新。</p>
+          <label class="range-field"><span>最短冻结（秒）</span><div class="range-pair"><input data-range="freeze_min" type="range" min="0.05" max="10" step="0.05" value="0.25"><input data-key="freeze_min" type="number" min="0.01" max="30" step="any" value="0.25"></div></label>
+          <label class="range-field"><span>最长冻结（秒）</span><div class="range-pair"><input data-range="freeze_max" type="range" min="0.1" max="15" step="0.1" value="4.8"><input data-key="freeze_max" type="number" min="0.01" max="30" step="any" value="4.8"></div></label>
+          <label class="range-field"><span>交替频率（次/秒）</span><div class="range-pair"><input data-range="alternation_hz" type="range" min="0.1" max="30" step="0.1" value="30"><input data-key="alternation_hz" type="number" min="0.1" max="30" step="any" value="30"></div></label><span id="frequencyHint" class="small">30 次/秒 = 15 次 A→B→A 往返</span>
+        </div>
+        <div class="group"><h3>画面时间偏移</h3><p class="small">从当前时间附近向前取样，偏移越大一般姿态差异越明显。</p><div class="two-fields"><label>最小（秒）<input data-key="offset_min" type="number" min="0" max="5" step="any" value="0.1"></label><label>最大（秒）<input data-key="offset_max" type="number" min="0" max="5" step="any" value="0.45"></label></div></div>
+        <div class="group advanced"><label class="toggle"><span><strong>间歇抽搐</strong><small>在特效范围内轮流正常播放和抽搐</small></span><input data-key="intermittent" type="checkbox" role="switch"></label><div id="intermittentFields" hidden><div class="two-fields"><label>抽搐最短（秒）<input data-key="burst_min" type="number" min="0.01" max="120" step="any" value="1.5"></label><label>抽搐最长（秒）<input data-key="burst_max" type="number" min="0.01" max="120" step="any" value="4.5"></label><label>正常最短（秒）<input data-key="gap_min" type="number" min="0.01" max="120" step="any" value="1.5"></label><label>正常最长（秒）<input data-key="gap_max" type="number" min="0.01" max="120" step="any" value="5"></label></div></div></div>
+        <div class="group"><h3>输出设置</h3><div class="two-fields"><label>输出帧率（FPS）<input data-key="fps" type="number" min="1" max="120" step="any" value="30"></label><label>随机种子<input data-key="seed" type="number" min="0" max="9007199254740991" step="1" placeholder="自动随机"></label></div><label class="toggle audio"><span><strong>保留原始音频</strong></span><input data-key="keep_audio" type="checkbox" checked role="switch"></label></div>
+      </fieldset>
+    </aside>
+  </div>
+  <section class="actions" aria-label="生成和导出"><div class="task-status" role="status" aria-live="polite"><strong id="taskLabel">请先导入视频</strong><span id="taskDetail" class="small">文件只在本机处理，建议使用最新版 Chrome 或 Edge。</span><progress id="progress" value="0" max="1" hidden></progress></div><div class="action-buttons"><button id="cancel" class="button secondary" hidden>取消任务</button><a id="download" class="button secondary" hidden download="glitch-mode.mp4">下载 MP4</a><button class="button secondary test" id="generate" disabled>生成测试片段</button><button class="button primary" id="export" disabled>导出完整视频</button></div></section>
+</main>
+<script src="vendor/mediabunny.js" defer></script>
+<script src="engine.js" defer></script>
+<script src="app.js" defer></script>
+</body></html>
